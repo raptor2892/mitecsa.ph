@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mitesca</title>
+    <link rel="stylesheet" href="{% static 'header.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@400..800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="bodyContainer">
+
+        <div class="header">
+            <div class="headerInner">
+                <div class="logoType">
+                    <a href="" class="logoA">
+                        <img src="{% static 'logo.png' %}" height="104px" class="logoImg">
+                        <h1 class="wix-madefor-display-mitesca" style="display:inline;color:#358595;">mitesca</h1>
+                    </a>
+                </div>
+                <div class="navegation">
+                    <div class="notificationContainer" style="cursor:pointer;">
+                        <img src="{% static 'notificationLogo.png' %}" style="height:39px;opacity:85%;margin-left:20px;margin-top:2px;">
+                        <img src="{% static 'elipseNoti.png' %}" class="notificationStatus">
+                    </div>
+                    <div class="separationNavegation" style="margin:12px;"></div>
+                    <div class="userContainer">
+                        <img src="{% static 'userLogo.png' %}" style="height:25px;opacity:80%;">
+                        <p class="userNameNav">Williams Cantu</p>
+                    </div>
+                    <div class="separationNavegation" style="margin:12px;"></div>
+                    <div class="homeContainer" style="margin-right:15px;">
+                        <a href=""><img src="{% static 'homeLogo.png' %}" style="opacity:90%;height:49px;"></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="sidebar">
+            <div class="sidebarInner">
+                <div class="sidebarMain"></div>
+                <div class="sidebarBottom">
+                    <div class="addMeter"><p style="color:#ffffff;">+</p></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="main">
+            <div class="mainInner">
+
+                <div class="headerMain">
+                    <div class="meterName">
+                        <input type="text" value="Selecciona un medidor">
+                        <img src="{% static 'editLogo.png' %}" style="height:43px;opacity:85%;">
+                    </div>
+                    <div class="statusContainer">
+                        <p>Status</p>
+                        <img src="{% static 'greenElipse.png' %}" style="height:19.43px;">
+                    </div>
+                </div>
+
+                <!-- Tabs -->
+                <div class="tabsContainer">
+                    <button class="tab active" onclick="switchTab('grafica')">Gráfica</button>
+                    <button class="tab" onclick="switchTab('alertas')">Alertas</button>
+                </div>
+
+                <!-- Vista gráfica -->
+                <div id="vistaGrafica" class="mainGraphics">
+                    <div class="mainGraphicPrincipal">
+                        <div class="controls">
+                            <button class="main-btn" onclick="toggleDropdown()">Tiempo</button>
+                            <div class="dropdown" id="dropdown">
+                                <button onclick="setData('horas')">Horas</button>
+                                <button onclick="setData('dias')">Días</button>
+                                <button onclick="setData('semanas')">Semanas</button>
+                                <button onclick="setData('meses')">Meses</button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mainGraphicSecundary"></div>
+                </div>
+
+                <!-- Vista alertas -->
+                <div id="vistaAlertas" class="vistaAlertas">
+                    <div class="alertasHeader">
+                        <p class="alertasTitulo">Historial del día</p>
+                        <button class="btn-limpiar" onclick="limpiarAlertas()">Limpiar alertas</button>
+                    </div>
+                    <div id="listaAlertas" class="listaAlertas"></div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación flotante -->
+    <div id="notificacion" class="notificacionFlotante"></div>
+
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="{% static 'grafica.js' %}"></script>
+    <script>
+        function limpiarAlertas() {
+            if (!medidorActual) return;
+            const confirmar = confirm('¿Eliminar todas las alertas de este medidor?');
+            if (!confirmar) return;
+            fetch('/api/alertas/limpiar/', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({medidor: medidorActual})
+            })
+            .then(() => cargarAlertas())
+            .catch(e => console.error('Error:', e));
+        }
+    </script>
+</body>
+</html>
